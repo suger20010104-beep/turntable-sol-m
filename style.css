@@ -50,7 +50,10 @@ button{font:inherit;cursor:pointer;border:0}
 .deck .row{grid-column:2;grid-row:1;flex-direction:column;align-items:stretch;gap:4px}
 .deck .title{white-space:normal;word-break:break-all;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:13px}
 .deck .tag{font-size:13px;padding:5px 8px}
-.deck .ctrl{grid-column:1/3;grid-row:2;margin-top:0}
+.deck .vol{grid-column:1/3;grid-row:2;display:flex;align-items:center;gap:8px}
+.deck .vol button{background:none;color:var(--dark);font-size:18px;line-height:1;padding:2px 4px;min-width:32px}
+.deck .vol input{flex:1;min-width:0;width:auto;margin:0;padding:0;border:0;background:none;accent-color:var(--dark);height:24px}
+.deck .ctrl{grid-column:1/3;grid-row:3;margin-top:0}
 #tm:empty{display:none}
 #tm{font-size:12px;white-space:nowrap}
 .queue{list-style:none;margin:14px 16px 24px;padding:0}
@@ -110,7 +113,7 @@ header{flex:none;font-size:13px;gap:2px 6px}
 header .x{padding:4px 6px;font-size:13px}
 .who{flex:none;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;padding-top:6px}
 .who span{flex:none}
-.roomwrap{flex:none;--rsv:330px;width:min(100%,460px,calc((100dvh - var(--rsv)) * 1.02));margin:auto}
+.roomwrap{flex:none;--rsv:368px;width:min(100%,460px,calc((100dvh - var(--rsv)) * 1.02));margin:auto}
 .deck{flex:none;margin:4px 14px calc(10px + env(safe-area-inset-bottom,0px))}
 .ctrl{flex-wrap:wrap;gap:6px}
 .ctrl .btn{padding:7px 9px;font-size:13px}

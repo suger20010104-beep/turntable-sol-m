@@ -58,14 +58,14 @@ function mkFrame(it,s){var st=$('stage'),f=document.createElement('iframe'),t=0,
   f.allow='autoplay; encrypted-media';f.allowFullscreen=true;
   f.src='https://www.youtube-nocookie.com/embed/'+it.i+'?enablejsapi=1&autoplay=1&playsinline=1&rel=0&start='+s;
   function snd(fn,a){try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:fn,args:a||[]}),'*')}catch(e){}}
-  f.onload=function(){try{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*')}catch(e){}};
+  f.onload=function(){try{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*')}catch(e){}setTimeout(function(){snd('setVolume',[vol])},300);setTimeout(function(){snd('setVolume',[vol])},1500)};
   function h(e){if(e.source!==f.contentWindow)return;var d=e.data;try{if(typeof d==='string')d=JSON.parse(d)}catch(x){return}
     if(!d||typeof d!=='object')return;var i=d.info,ps=d.event==='onStateChange'?i:(i&&typeof i==='object'?i.playerState:undefined);
     if(i&&typeof i==='object'&&typeof i.currentTime==='number'){t=i.currentTime;got=true}
     if(i&&typeof i==='object'&&typeof i.duration==='number')dur=i.duration;
     if(ps===0&&!ended){ended=true;onEnded(it)}else if(ps===1)ended=false}
   window.addEventListener('message',h);st.innerHTML='';st.appendChild(f);
-  return{pauseVideo:function(){snd('pauseVideo')},playVideo:function(){snd('playVideo')},seekTo:function(x){snd('seekTo',[x,true]);ended=false},getCurrentTime:function(){return got?t:null},getDuration:function(){return dur},destroy:function(){window.removeEventListener('message',h)}}}
+  return{pauseVideo:function(){snd('pauseVideo')},playVideo:function(){snd('playVideo')},seekTo:function(x){snd('seekTo',[x,true]);ended=false},getCurrentTime:function(){return got?t:null},getDuration:function(){return dur},setVolume:function(v){snd('setVolume',[v])},destroy:function(){window.removeEventListener('message',h)}}}
 function writeNp(o){nv=Date.now();o.v=nv;hbase={pos:o.pos,at:Date.now(),ps:!!o.ps,key:o.key};if(rm)rm.presence({np:o})}
 function setNow(it){writeNp({key:it.key,pos:0,ps:false,r:Date.now()+Math.random()})}
 function nextT(){var np=hp&&hp.presence.np;if(!qArr.length)return;var i=np?qArr.findIndex(function(x){return x.key===np.key}):-1;setNow(qArr[(i+1)%qArr.length])}
@@ -83,7 +83,7 @@ function doCmd(a,key){var np=hp&&hp.presence.np;
 function clearStage(){killP();$('stage').classList.remove('on');$('stage').innerHTML='<div id="yt"></div>';player=null}
 function pauseL(){lp=true;setPlaying(false);try{if(player&&player.pauseVideo){player.pauseVideo();return}}catch(e){}clearStage()}
 function startL(it,pos){lp=false;startedAt=Date.now();var s=Math.max(0,Math.floor(pos)),st=$('stage');st.classList.add('on');killP();st.innerHTML='<div id="yt"></div>';player=null;setPlaying(true);
-  if(apiReady&&window.YT&&YT.Player){player=new YT.Player('yt',{width:176,height:99,videoId:it.i,playerVars:{autoplay:1,playsinline:1,rel:0,start:s},events:{onStateChange:function(e){if(e.data===0)onEnded(it)},onError:function(){onEnded(it,true)}}})}
+  if(apiReady&&window.YT&&YT.Player){player=new YT.Player('yt',{width:176,height:99,videoId:it.i,playerVars:{autoplay:1,playsinline:1,rel:0,start:s},events:{onReady:function(){applyVol()},onStateChange:function(e){if(e.data===0)onEnded(it)},onError:function(){onEnded(it,true)}}})}
   else player=mkFrame(it,s)}
 function resumeL(it,pos){if(player&&player.playVideo){try{player.seekTo(pos,true);player.playVideo();lp=false;setPlaying(true);return}catch(e){}}startL(it,pos)}
 function syncNp(np,it){var pos=amHost?hostPos(np):curPos(np);
@@ -223,4 +223,11 @@ $('cp').onclick=function(){var u=location.origin+location.pathname+'#'+code;
 function openList(){closeChat();$('list').classList.add('on')}
 function closeList(){$('list').classList.remove('on')}
 $('lst').onclick=openList;$('lclose').onclick=closeList;
+var vol=100,preMute=70;try{var sv=localStorage.getItem('vol');if(sv!==null&&sv!=='')vol=Math.max(0,Math.min(100,+sv||0))}catch(e){}
+function applyVol(){try{if(player&&player.setVolume)player.setVolume(vol)}catch(e){}}
+function paintVol(){$('vol').value=vol;$('vm').textContent=vol===0?'\uD83D\uDD07':(vol<50?'\uD83D\uDD09':'\uD83D\uDD0A');$('vm').setAttribute('aria-label',vol===0?'소리 켜기':'음소거')}
+function setVol(v){vol=Math.max(0,Math.min(100,v));try{localStorage.setItem('vol',vol)}catch(e){}paintVol();applyVol()}
+$('vol').oninput=function(){setVol(+this.value)};
+$('vm').onclick=function(){if(vol>0){preMute=vol;setVol(0)}else setVol(preMute||70)};
+paintVol();
 })();
